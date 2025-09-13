@@ -1,0 +1,357 @@
+{
+  "name": "Smart fan 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Service",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "customerservice",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "af6962c1-0c86-47fd-98d5-4a3f903c1ff7",
+      "name": "On form submission",
+      "webhookId": "26351f66-d488-4b76-a01a-9fd6caf75be4"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-smart2",
+          "mode": "list",
+          "cachedResultName": "n8n-smart2"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "d0fb1acb-1836-4c36-8480-78b8bf3a8448",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "Pnm2kiUHbero0qBH",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "specificField",
+        "loader": "pdfLoader",
+        "binaryDataKey": "customerservice",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        176
+      ],
+      "id": "b210e330-3be0-4b39-8241-da841a894ea3",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        560
+      ],
+      "id": "2a0f712d-0c0d-4adc-a93f-a338de938107",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Wx8mbN2FxSYTcknz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        48
+      ],
+      "id": "5d9d5b75-523d-4702-a911-014aaf44d00b",
+      "name": "When chat message received",
+      "webhookId": "eabfea5f-7656-4850-8508-f92c5709b52c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }} {{ $json.action }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistant \n\nYou have a number of tools at your disposal\n\n1. Send Email - use this tool to send email to the customer team with the name and mail address of\nthe person who raise a issue\n\n2. RAG Question - Use this tool for Smart-fan Troubleshooting FAQ questions."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        48
+      ],
+      "id": "8f72d78b-2524-4e9a-9614-307e7ffc0ac2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        352,
+        256
+      ],
+      "id": "c8da347b-cc0e-498b-98ab-c90767f2643f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Wx8mbN2FxSYTcknz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "AIzaSyAyEVETWgfr4I3E7mu5FyVN3BcDtFYummY",
+        "contextWindowLength": 4
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        272
+      ],
+      "id": "1c0357dd-eb34-4aaf-b23e-2c4dac267b93",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "prosprasath@gmail.com",
+        "subject": "Customer support ",
+        "message": "Now you are chatting with an human",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        224
+      ],
+      "id": "43dac825-f78b-4cf8-a88e-56421851e382",
+      "name": "Send a message in Gmail",
+      "webhookId": "24b70e9f-5723-486e-813a-f89940dcd388",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "J1mY9eSu6qkiyqrK",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "This can help you communicate easily",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-smart2",
+          "mode": "list",
+          "cachedResultName": "n8n-smart2"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        432
+      ],
+      "id": "ba04c338-35eb-4c8b-ba8d-6bc27c917457",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "Pnm2kiUHbero0qBH",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://prod-1-data.ke.pinecone.io/assistant/chat/smart-fan",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key",
+              "value": "pcsk_3diF1E_pvhZgVtYYwajFiq21um3kg8fJuiW6fEhuikNcz82gstvGqcFAwu6FTkCV93RQG"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Pinecone-API-Version",
+              "value": "2025-04"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        272
+      ],
+      "id": "c0045752-eb4e-4358-9347-01299b0306ab",
+      "name": "Rag"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rag": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9b57b2ee-09cc-4146-99a2-49ce6590b331",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2855b4bb9bc615713e221edaa23e8264ab232d65ebc84f4cadd7550d17be956b"
+  },
+  "id": "SQ2XX63qn3d0SNZX",
+  "tags": []
+}
